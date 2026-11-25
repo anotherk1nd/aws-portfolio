@@ -8,6 +8,24 @@ terraform {
     }
   }
 }
+resource "aws_acm_certificate" "site" {
+  provider                  = aws.us_east_1
+  domain_name               = "joshuafenech.de"
+  subject_alternative_names = ["www.joshuafenech.de"]
+  validation_method         = "DNS"
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+output "acm_validation_records" {
+  value = [for dvo in aws_acm_certificate.site.domain_validation_options : {
+    name  = dvo.resource_record_name
+    type  = dvo.resource_record_type
+    value = dvo.resource_record_value
+  }]
+}
 
 provider "aws" {
   region = "eu-central-1"
@@ -393,6 +411,7 @@ resource "aws_cloudfront_distribution" "website" {
   is_ipv6_enabled     = true
   default_root_object = "index.html"
   price_class         = "PriceClass_100"
+  aliases             = ["joshuafenech.de", "www.joshuafenech.de"]
   web_acl_id          = var.enable_waf ? aws_wafv2_web_acl.cloudfront[0].arn : null
 
   origin {
@@ -434,10 +453,9 @@ resource "aws_cloudfront_distribution" "website" {
   }
 
   viewer_certificate {
-    cloudfront_default_certificate = true
-    minimum_protocol_version       = "TLSv1.2_2021"
-    ssl_support_method             = null
-    acm_certificate_arn            = null
+    acm_certificate_arn      = aws_acm_certificate.site.arn
+    ssl_support_method       = "sni-only"
+    minimum_protocol_version = "TLSv1.2_2021"
   }
 
   logging_config {
@@ -452,11 +470,6 @@ resource "aws_cloudfront_distribution" "website" {
     ManagedBy   = "Terraform"
   }
 
-  lifecycle {
-    ignore_changes = [
-      viewer_certificate
-    ]
-  }
 }
 
 # CloudFront function to handle directory index files
