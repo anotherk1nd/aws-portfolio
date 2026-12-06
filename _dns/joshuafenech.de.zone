@@ -1,26 +1,24 @@
-$ORIGIN joshuafenech.de.
-$TTL 3600
+;MX records
+joshuafenech.de.        IN    5m    MX    10    mail.protonmail.ch.
+joshuafenech.de.        IN    5m    MX    20    mailsec.protonmail.ch.
+mail.joshuafenech.de.   IN    5m    MX    10    feedback-smtp.eu-central-1.amazonses.com.
 
-; --- Mail (ProtonMail) ---
-@                       IN MX    10 mail.protonmail.ch.
-@                       IN MX    20 mailsec.protonmail.ch.
-@                       IN TXT   "protonmail-verification=14858fc34937371e25e7c9a951d47919aa30e88a"
-@                       IN TXT   "v=spf1 include:_spf.protonmail.ch ~all"
-protonmail._domainkey   IN CNAME protonmail.domainkey.d2tn24sg66xi5n44gfqn3lcasyo736gezptmfjtvd5sdgrr2kczha.domains.proton.ch.
-protonmail2._domainkey  IN CNAME protonmail2.domainkey.d2tn24sg66xi5n44gfqn3lcasyo736gezptmfjtvd5sdgrr2kczha.domains.proton.ch.
-protonmail3._domainkey  IN CNAME protonmail3.domainkey.d2tn24sg66xi5n44gfqn3lcasyo736gezptmfjtvd5sdgrr2kczha.domains.proton.ch.
-_dmarc                  IN TXT   "v=DMARC1; p=quarantine"
+;TXT records
+joshuafenech.de.        IN    5m    TXT    "protonmail-verification=14858fc34937371e25e7c9a951d47919aa30e88a"
+joshuafenech.de.        IN    5m    TXT    "v=spf1 include:_spf.protonmail.ch ~all"
+_dmarc.joshuafenech.de. IN    5m    TXT    "v=DMARC1; p=quarantine"
+mail.joshuafenech.de.   IN    5m    TXT    "v=spf1 include:amazonses.com ~all"
 
-; --- Mail (SES: custom MAIL FROM + DKIM) ---
-mail                    IN MX    10 feedback-smtp.eu-central-1.amazonses.com.
-mail                    IN TXT   "v=spf1 include:amazonses.com ~all"
-vdsxwta36rowxwpslhiygzlze35u5qym._domainkey  IN CNAME vdsxwta36rowxwpslhiygzlze35u5qym.dkim.amazonses.com.
-hoph5jvfuripdqv7cbfekn4xdzvby3tg._domainkey  IN CNAME hoph5jvfuripdqv7cbfekn4xdzvby3tg.dkim.amazonses.com.
-f5wtgitacpordyty6s7yax4vqcaizyfd._domainkey  IN CNAME f5wtgitacpordyty6s7yax4vqcaizyfd.dkim.amazonses.com.
+;CNAME records
+protonmail._domainkey.joshuafenech.de.   IN    5m    CNAME    protonmail.domainkey.d2tn24sg66xi5n44gfqn3lcasyo736gezptmfjtvd5sdgrr2kczha.domains.proton.ch.
+protonmail2._domainkey.joshuafenech.de.  IN    5m    CNAME    protonmail2.domainkey.d2tn24sg66xi5n44gfqn3lcasyo736gezptmfjtvd5sdgrr2kczha.domains.proton.ch.
+protonmail3._domainkey.joshuafenech.de.  IN    5m    CNAME    protonmail3.domainkey.d2tn24sg66xi5n44gfqn3lcasyo736gezptmfjtvd5sdgrr2kczha.domains.proton.ch.
+vdsxwta36rowxwpslhiygzlze35u5qym._domainkey.joshuafenech.de.  IN    5m    CNAME    vdsxwta36rowxwpslhiygzlze35u5qym.dkim.amazonses.com.
+hoph5jvfuripdqv7cbfekn4xdzvby3tg._domainkey.joshuafenech.de.  IN    5m    CNAME    hoph5jvfuripdqv7cbfekn4xdzvby3tg.dkim.amazonses.com.
+f5wtgitacpordyty6s7yax4vqcaizyfd._domainkey.joshuafenech.de.  IN    5m    CNAME    f5wtgitacpordyty6s7yax4vqcaizyfd.dkim.amazonses.com.
+_e01dc317e527b8cff72a94e0b7345f84.joshuafenech.de.      IN    5m    CNAME    _e467a89b580394f08edd0c825e0e422c.wzccmgtwzk.acm-validations.aws.
+_82562b876b10664e78c9744c9c250d47.www.joshuafenech.de.  IN    5m    CNAME    _f71f9d11cdcd53056626f0b713c11180.wzccmgtwzk.acm-validations.aws.
+www.joshuafenech.de.    IN    5m    CNAME    d2ij5nb8hbhpx1.cloudfront.net.
 
-; --- Certificate validation (ACM) ---
-_e01dc317e527b8cff72a94e0b7345f84       IN CNAME _e467a89b580394f08edd0c825e0e422c.wzccmgtwzk.acm-validations.aws.
-_82562b876b10664e78c9744c9c250d47.www   IN CNAME _f71f9d11cdcd53056626f0b713c11180.wzccmgtwzk.acm-validations.aws.
-
-; --- Website ---
-www                     IN CNAME d2ij5nb8hbhpx1.cloudfront.net.
+;Apex (website)
+joshuafenech.de.    IN    5m    CNAME    d2ij5nb8hbhpx1.cloudfront.net.
