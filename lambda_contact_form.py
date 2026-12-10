@@ -68,9 +68,9 @@ def lambda_handler(event, context):
         message = form_data.get('message', '').strip()
 
         # Protect against email header injection 
-        name = name.replace('\r', '').replace('\n', '')
-        email = email.replace('\r', '').replace('\n', '')
-        message = message.replace('\r', '').replace('\n', '')
+        name = re.sub(r'[\r\n\t]+', ' ', name)
+        email = re.sub(r'[\r\n\t]+', '', email)
+        message = message.replace('\r\n', '\n').replace('\r', '\n')
 
         # Validate required fields
         if not name or not email or not message:
