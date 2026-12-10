@@ -45,14 +45,19 @@ jobs:
         if: always()
         run: |
           python3 - <<'EOF'
-          import json
+          import glob, json, os
           p = "reports/checkov.sarif"
-          d = json.load(open(p))
-          for run in d.get("runs", []):
-              run["results"] = [r for r in run.get("results", []) if not r.get("suppressions")]
-          json.dump(d, open(p, "w"))
+          files = glob.glob(os.path.join(p, "*.sarif")) if os.path.isdir(p) else [p]
+          print("filtering:", files)
+          for f in files:
+              d = json.load(open(f))
+              for run in d.get("runs", []):
+                  before = len(run.get("results", []))
+                  run["results"] = [r for r in run.get("results", []) if not r.get("suppressions")]
+                  print(f, before, "->", len(run["results"]))
+              json.dump(d, open(f, "w"))
           EOF
-          
+      
       - name: Upload Checkov results to GitHub Security
         uses: github/codeql-action/upload-sarif@v4
         if: always()
