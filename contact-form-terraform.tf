@@ -263,7 +263,9 @@ resource "aws_api_gateway_stage" "prod" {
 }
 
 # Stage-wide rate limit for the contact form (not per visitor)
+#trivy:ignore:AVD-AWS-0190
 resource "aws_api_gateway_method_settings" "contact_form" {
+  #checkov:skip=CKV_AWS_225:Caching does not apply to POST form submissions
   rest_api_id = aws_api_gateway_rest_api.contact_form.id
   stage_name  = aws_api_gateway_stage.prod.stage_name
   method_path = "*/*"

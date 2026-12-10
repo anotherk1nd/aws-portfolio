@@ -122,6 +122,7 @@ resource "aws_s3_bucket" "logs" {
 
 # Enable ACLs for CloudFront logging
 resource "aws_s3_bucket_ownership_controls" "logs" {
+  #checkov:skip=CKV2_AWS_65:Log bucket relies on the log-delivery-write ACL for log delivery
   bucket = aws_s3_bucket.logs.id
 
   rule {
