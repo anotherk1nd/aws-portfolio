@@ -255,6 +255,20 @@ resource "aws_api_gateway_stage" "prod" {
 
   xray_tracing_enabled = true
 
+  access_log_settings {
+    destination_arn = aws_cloudwatch_log_group.contact_form_access.arn
+    format = jsonencode({
+      requestId      = "$context.requestId"
+      requestTime    = "$context.requestTime"
+      httpMethod     = "$context.httpMethod"
+      resourcePath   = "$context.resourcePath"
+      status         = "$context.status"
+      responseLength = "$context.responseLength"
+    })
+  }
+
+  depends_on = [aws_api_gateway_account.this]
+
   tags = {
     Name        = "Production Stage"
     Environment = "Production"
@@ -273,6 +287,8 @@ resource "aws_api_gateway_method_settings" "contact_form" {
   settings {
     throttling_rate_limit  = 2
     throttling_burst_limit = 5
+    logging_level          = "ERROR"
+    metrics_enabled        = false
   }
 }
 
@@ -285,4 +301,37 @@ output "contact_form_api_url" {
 output "lambda_function_name" {
   description = "Contact form Lambda function name"
   value       = aws_lambda_function.contact_form.function_name
+}
+
+# --- API Gateway access logging ---
+
+# Account-wide, per region: lets API Gateway write to CloudWatch Logs.
+resource "aws_iam_role" "apigw_cloudwatch" {
+  name = "apigateway-cloudwatch-logs"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "apigateway.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "apigw_cloudwatch" {
+  role       = aws_iam_role.apigw_cloudwatch.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs"
+}
+
+resource "aws_api_gateway_account" "this" {
+  cloudwatch_role_arn = aws_iam_role.apigw_cloudwatch.arn
+  depends_on          = [aws_iam_role_policy_attachment.apigw_cloudwatch]
+}
+
+#trivy:ignore:AVD-AWS-0017
+resource "aws_cloudwatch_log_group" "contact_form_access" {
+  #checkov:skip=CKV_AWS_158:AWS-managed encryption is sufficient for form access logs
+  name              = "/aws/apigateway/contact-form-access"
+  retention_in_days = 365
 }
