@@ -12,12 +12,11 @@ description: Security engineering projects including AWS infrastructure, SIEM de
 			Portfolio</a></h2>
 		</header>
 		<a href="https://github.com/{{ site.author.github }}/aws-portfolio" class="image fit"><img src="{{ '/images/pic02.jpg' | relative_url }}" alt="" /></a>
-		<p>Production-grade AWS infrastructure with WAF protection, automated security scanning, and CI/CD pipeline. Demonstrates OWASP Top 10 protection, Infrastructure as Code, and DevSecOps practices.</p>
+		<p>Production-grade AWS infrastructure with security headers, a TLS 1.2 minimum, automated security scanning, and CI/CD pipeline. Demonstrates Infrastructure as Code and DevSecOps practices.</p>
 		<ul class="actions special">
 			<li><a href="https://github.com/{{ site.author.github }}/aws-portfolio" class="button">View on GitHub</a></li>
 		</ul>
 		<ul class="tech-tags">
-			<li>AWS WAF</li>
 			<li>Terraform</li>
 			<li>CloudFront</li>
 			<li>GitHub Actions</li>
