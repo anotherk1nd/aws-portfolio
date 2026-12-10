@@ -25,7 +25,9 @@ resource "aws_iam_role" "contact_form_lambda" {
   }
 }
 
-# IAM policy for Lambda to use SES
+data "aws_caller_identity" "contact_form" {}
+
+# IAM policy for Lambda to use SES, limited to the sending identities and the From address
 resource "aws_iam_role_policy" "contact_form_lambda_ses" {
   name = "ses-send-email"
   role = aws_iam_role.contact_form_lambda.id
@@ -35,11 +37,16 @@ resource "aws_iam_role_policy" "contact_form_lambda_ses" {
     Statement = [
       {
         Effect = "Allow"
-        Action = [
-          "ses:SendEmail",
-          "ses:SendRawEmail"
+        Action = ["ses:SendEmail"]
+        Resource = [
+          "arn:aws:ses:eu-central-1:${data.aws_caller_identity.contact_form.account_id}:identity/joshuafenech.de",
+          "arn:aws:ses:eu-central-1:${data.aws_caller_identity.contact_form.account_id}:identity/hello@joshuafenech.de",
         ]
-        Resource = "*"
+        Condition = {
+          StringEquals = {
+            "ses:FromAddress" = "hello@joshuafenech.de"
+          }
+        }
       }
     ]
   })
@@ -51,8 +58,19 @@ resource "aws_iam_role_policy_attachment" "contact_form_lambda_basic" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 
+# Allow the Lambda to write X-Ray traces
+resource "aws_iam_role_policy_attachment" "contact_form_lambda_xray" {
+  role       = aws_iam_role.contact_form_lambda.name
+  policy_arn = "arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess"
+}
+
 # Lambda function
 resource "aws_lambda_function" "contact_form" {
+  #checkov:skip=CKV_AWS_272:Deployed only by me through Terraform, code signing not justified for a personal site
+  #checkov:skip=CKV_AWS_173:Environment variables hold no secrets, only the site URL and recipient address
+  #checkov:skip=CKV_AWS_117:A VPC would need NAT for SES access and adds cost, no private resources are used
+  #checkov:skip=CKV_AWS_116:Invoked synchronously by API Gateway, errors go back to the caller, DLQ not applicable
+  #checkov:skip=CKV_AWS_115:Account unreserved concurrency minimum prevents setting a reserved limit
   filename      = "lambda_contact_form.zip"
   function_name = "${var.bucket_name}-contact-form"
   role          = aws_iam_role.contact_form_lambda.arn
@@ -61,6 +79,10 @@ resource "aws_lambda_function" "contact_form" {
   timeout       = 30
   # reserved_concurrent_executions = 10  # Rate limiting, 10 is min supported by aws lambda functions - not possible currently, only 10 total available 12/3/26
   source_code_hash = fileexists("lambda_contact_form.zip") ? filebase64sha256("lambda_contact_form.zip") : null
+
+  tracing_config {
+    mode = "Active"
+  }
 
   environment {
     variables = {
@@ -77,7 +99,9 @@ resource "aws_lambda_function" "contact_form" {
 }
 
 # CloudWatch Log Group
+#trivy:ignore:AVD-AWS-0017
 resource "aws_cloudwatch_log_group" "contact_form" {
+  #checkov:skip=CKV_AWS_158:Logs contain no secrets, default AWS encryption is sufficient and a CMK adds cost
   name              = "/aws/lambda/${aws_lambda_function.contact_form.function_name}"
   retention_in_days = 365
 
@@ -90,6 +114,7 @@ resource "aws_cloudwatch_log_group" "contact_form" {
 
 # API Gateway REST API
 resource "aws_api_gateway_rest_api" "contact_form" {
+  #checkov:skip=CKV_AWS_237:Replacement of this API is not expected, revisit if it is ever recreated
   name        = "${var.bucket_name}-contact-api"
   description = "API for portfolio contact form"
 
@@ -112,7 +137,10 @@ resource "aws_api_gateway_resource" "contact" {
 }
 
 # API Gateway Method - POST
+#trivy:ignore:AVD-AWS-0004
 resource "aws_api_gateway_method" "contact_post" {
+  #checkov:skip=CKV_AWS_59:Public contact form endpoint is unauthenticated by design
+  #checkov:skip=CKV2_AWS_53:Input is validated in the Lambda function
   rest_api_id   = aws_api_gateway_rest_api.contact_form.id
   resource_id   = aws_api_gateway_resource.contact.id
   http_method   = "POST"
@@ -120,7 +148,9 @@ resource "aws_api_gateway_method" "contact_post" {
 }
 
 # API Gateway Method - OPTIONS (for CORS)
+#trivy:ignore:AVD-AWS-0004
 resource "aws_api_gateway_method" "contact_options" {
+  #checkov:skip=CKV2_AWS_53:CORS preflight method has no input to validate
   rest_api_id   = aws_api_gateway_rest_api.contact_form.id
   resource_id   = aws_api_gateway_resource.contact.id
   http_method   = "OPTIONS"
@@ -216,14 +246,31 @@ resource "aws_api_gateway_deployment" "contact_form" {
 
 # API Gateway Stage
 resource "aws_api_gateway_stage" "prod" {
+  #checkov:skip=CKV_AWS_120:Caching does not apply to POST form submissions
+  #checkov:skip=CKV2_AWS_51:Public form endpoint, client certificates are not applicable
+  #checkov:skip=CKV2_AWS_29:WAF not deployed for cost reasons, accepted risk for a personal site
   deployment_id = aws_api_gateway_deployment.contact_form.id
   rest_api_id   = aws_api_gateway_rest_api.contact_form.id
   stage_name    = "prod"
+
+  xray_tracing_enabled = true
 
   tags = {
     Name        = "Production Stage"
     Environment = "Production"
     ManagedBy   = "Terraform"
+  }
+}
+
+# Stage-wide rate limit for the contact form (not per visitor)
+resource "aws_api_gateway_method_settings" "contact_form" {
+  rest_api_id = aws_api_gateway_rest_api.contact_form.id
+  stage_name  = aws_api_gateway_stage.prod.stage_name
+  method_path = "*/*"
+
+  settings {
+    throttling_rate_limit  = 2
+    throttling_burst_limit = 5
   }
 }
 
