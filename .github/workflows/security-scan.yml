@@ -46,6 +46,7 @@ jobs:
       - name: Drop inline-skipped Checkov results
         if: always()
         run: |
+          sudo chown -R "$USER" reports
           python3 - <<'EOF'
           import glob, json, os
           p = "reports/checkov.sarif"
