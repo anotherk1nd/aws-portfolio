@@ -288,7 +288,7 @@ resource "aws_api_gateway_method_settings" "contact_form" {
     throttling_rate_limit  = 2
     throttling_burst_limit = 5
     logging_level          = "ERROR"
-    metrics_enabled        = false
+    metrics_enabled        = true
   }
 }
 
