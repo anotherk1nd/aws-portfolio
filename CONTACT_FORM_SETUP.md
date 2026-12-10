@@ -140,7 +140,7 @@ git push origin main
 
 After deployment:
 
-- [ ] Visit https://d2ij5nb8hbhpx1.cloudfront.net/contact
+- [ ] Visit https://joshuafenech.de/contact
 - [ ] Fill out contact form
 - [ ] Submit
 - [ ] See success message
