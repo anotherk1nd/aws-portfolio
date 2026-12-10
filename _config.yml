@@ -35,6 +35,17 @@ exclude:
   - .terraform.lock.hcl
   - logs/
   - scripts/
+  - CONTACT_FORM_SETUP.md
+  - JEKYLL_SETUP.md
+  - SECURITY_CICD.md
+  - GIT_SAFETY.md
+  - QUICKSTART.md
+  - setup.sh
+  - Dockerfile
+  - terraform.tfvars.example
+  - "*.tar.gz"
+  - tfplan
+  - security-findings/
 
 # Collections
 collections:
