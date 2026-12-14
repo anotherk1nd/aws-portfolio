@@ -53,7 +53,7 @@ description: Security engineering projects including AWS infrastructure, SIEM de
 			<h2>Home SOC Lab<br />
                         &amp; SIEM</h2>
 		</header>
-		<span class="image fit"><img src="{{ '/images/overall_infrastructure_architecture_with_resources.svg' | relative_url }}" width="640" height="593" alt="Home SOC lab architecture: a Fedora desktop hosts Security Onion and an IDH honeypot VM, a MacBook sends Elastic Agent telemetry, and a WireGuard hub links the machines. Planned items are marked." /></span>
+		<span class="image fit"><img src="{{ '/images/overall_infrastructure_architecture_with_resources.svg' | relative_url }}" width="640" alt="Home SOC lab architecture: a Fedora desktop hosts Security Onion and an IDH honeypot VM, a MacBook sends Elastic Agent telemetry, and a WireGuard hub links the machines. Planned items are marked." /></span>
 		<p>Home detection lab running Security Onion on a Fedora desktop, with an IDH honeypot VM and endpoint telemetry sent by an Elastic Agent from a MacBook. A WireGuard hub-and-spoke VPN, built with Terraform and Ansible, links the machines. Planned next: an isolated sniffing network, Wazuh, SOAR with Shuffle and malware-analysis tooling.</p>
 		<ul class="tech-tags">
                         <li>Security Onion</li>

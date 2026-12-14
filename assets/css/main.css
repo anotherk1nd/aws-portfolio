@@ -4698,3 +4698,6 @@ input, select, textarea {
 		}
 
 	}
+
+/* Local overrides */
+#main > .posts > article .image img { height: auto; }
