@@ -7,10 +7,9 @@ description: Security Engineer specialising in cloud security, SIEM deployment, 
 	<h1>About me</h1>
 </header>
 
-I'm a cybersecurity engineer that helped to secure CERN, the largest particle physics research institute in the world and the birthplace of the World Wide Web.<br><br>
+I'm a cybersecurity engineer that helped to secure CERN, the world's largest particle physics laboratory and the birthplace of the World Wide Web.<br><br>
 I started my journey in Astrophysics, identifying fast- from slow-rotating galaxies using decision trees. Following a Master's in AI I worked at CERN to integrate GPU's into the datacenter for AI applications before joining their security team to procure and deploy the latest Endpoint Detection and Response solution as well as defend their infrastructure from APT's.<br><br>
-I'm based in Berlin, working part-time at Datascience Retreat to write a cybersecurity bootcamp course and research new global business opportunities.<br><br>
-In my spare time I love AI and cybersecurity projects, as well as bike touring, music, reading and writing.
+I'm based in Berlin, building my personal SOC and pentesting infrastructure whilst looking for new business and employment opportunities.<br><br>
 
 <section class="post">
 	<header class="major">
@@ -20,7 +19,7 @@ In my spare time I love AI and cybersecurity projects, as well as bike touring, 
 		<div class="col-6 col-12-small">
 			<h3>Cloud Security</h3>
 			<ul>
-				<li>AWS (WAF, CloudFront, S3, IAM, CloudWatch)</li>
+				<li>AWS (CloudFront, S3, IAM, CloudWatch)</li>
 				<li>Infrastructure as Code (Terraform, CloudFormation)</li>
 				<li>Security architecture and threat modeling</li>
 				<li>Compliance (GDPR, NIS2, ISO 27001)</li>
