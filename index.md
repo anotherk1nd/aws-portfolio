@@ -9,6 +9,6 @@ title: Home
 		<p>Security engineer based in Berlin specialising in cloud security,<br />
 		SIEM deployment, and detection engineering.</p>
 	</header>
-	<p>I've worked on cybersecurity infrastructure at CERN, the world's largest particle physics laboratory. There I helped protect research systems supporting thousands of scientists worldwide. Now I'm focused on cloud security architecture, threat detection, and helping organisations build secure-by-default systems.</p>
+	<p>I've worked on cybersecurity infrastructure at CERN, the world's largest particle physics laboratory. There I helped protect research systems supporting thousands of scientists worldwide. Now I'm building cloud security and detection projects on AWS and in a home lab. I'm also researching AI security and reporting findings through bug bounty programs. I'm looking for security and solutions engineering roles.</p>
 	<p>Explore my <a href="{{ '/projects' | relative_url }}">security projects</a>, read my thoughts on <a href="{{ '/blog' | relative_url }}">cloud security and DevSecOps</a>, or <a href="{{ '/about' | relative_url }}">learn more about my background</a>.</p>
 </article>

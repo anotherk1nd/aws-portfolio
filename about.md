@@ -1,56 +1,78 @@
 ---
 layout: default
 title: About
-description: Security Engineer specialising in cloud security, SIEM deployment, and Infrastructure as Code
+description: Security Engineer with CERN experience in EDR, SIEM integration and incident response. Open to security and sales engineering roles.
 ---
 <header class="major">
 	<h1>About me</h1>
 </header>
 
-I'm a cybersecurity engineer that helped to secure CERN, the world's largest particle physics laboratory and the birthplace of the World Wide Web.<br><br>
-I started my journey in Astrophysics, identifying fast- from slow-rotating galaxies using decision trees. Following a Master's in AI I worked at CERN to integrate GPU's into the datacenter for AI applications before joining their security team to procure and deploy the latest Endpoint Detection and Response solution as well as defend their infrastructure from APT's.<br><br>
-I'm based in Berlin, building my personal SOC and pentesting infrastructure whilst looking for new business and employment opportunities.<br><br>
+I'm a cybersecurity engineer who helped to secure CERN, the world's largest particle physics laboratory and the birthplace of the World Wide Web.<br><br>
+I started my journey in Astrophysics, identifying fast- from slow-rotating galaxies using decision trees. Following a Master's in Machine Learning and Data Mining, I worked at CERN to integrate GPUs into the datacenter for AI applications, before joining their security team to procure and deploy a new Endpoint Detection and Response solution and defend their infrastructure from APTs. At the same time I completed a Master's in Computer Science (Cybersecurity) from Staffordshire University remotely.<br><br>
+I'm based in Berlin, building my personal SOC and pentesting infrastructure whilst looking for new employment opportunities.<br><br>
+I'm open to security engineering and sales or solutions engineering roles. At CERN I ran the technical side of a €700K+ EDR procurement: comparing vendors on architecture, deployment, efficacy and licensing, collecting requirements from teams across the organisation, and presenting the options to the CSO and the Windows team leads. I also helped write security guidance for thousands of CERN staff.<br><br>
 
 <section class="post">
-	<header class="major">
-		<h2>Technical Skills</h2>
-	</header>
 	<div class="row">
+
 		<div class="col-6 col-12-small">
-			<h3>Cloud Security</h3>
+			<h3>Endpoint security and detection</h3>
 			<ul>
-				<li>AWS (CloudFront, S3, IAM, CloudWatch)</li>
-				<li>Infrastructure as Code (Terraform, CloudFormation)</li>
-				<li>Security architecture and threat modeling</li>
-				<li>Compliance (GDPR, NIS2, ISO 27001)</li>
+				<li>EDR architecture, procurement and deployment at CERN (10,000+ Windows endpoints)</li>
+				<li>SIEM integration: nxlog, OpenSearch, ELK</li>
+				<li>Incident response and network analysis (Wireshark)</li>
+				<li>Windows hardening: AppLocker, BitLocker, LAPS, Group Policy, WSUS</li>
+				<li>Vulnerability management</li>
 			</ul>
 		</div>
+
 		<div class="col-6 col-12-small">
-			<h3>Security Tools</h3>
+			<h3>Cloud and DevSecOps</h3>
 			<ul>
-				<li>SIEM (Wazuh, Splunk, ELK)</li>
-				<li>IDS/IPS (Suricata, Snort)</li>
-				<li>Vulnerability scanning (Trivy, Nessus)</li>
-				<li>Container security (Docker, Kubernetes)</li>
+				<li>AWS: S3, CloudFront, API Gateway, Lambda, SES, IAM</li>
+				<li>Terraform, Ansible, Puppet</li>
+				<li>GitHub Actions with Checkov, Trivy, TFSec, Gitleaks, ZAP, nuclei</li>
+				<li>Docker, Kubernetes</li>
 			</ul>
 		</div>
+
 		<div class="col-6 col-12-small">
-			<h3>DevSecOps</h3>
+			<h3>Security architecture</h3>
 			<ul>
-				<li>CI/CD security (GitHub Actions, GitLab CI)</li>
-				<li>Static analysis (TFSec, Checkov, SonarQube)</li>
-				<li>Secret management (HashiCorp Vault)</li>
-				<li>Automated security testing</li>
+				<li>EDR and SIEM architecture at CERN</li>
+				<li>IT architecture and security policy (COBIT) at Spilett</li>
+				<li>Secure AWS and lab environment design</li>
+				<li>Threat modeling (STRIDE)</li>
 			</ul>
 		</div>
+
+		<div class="col-6 col-12-small">
+			<h3>Detection lab and testing</h3>
+			<ul>
+				<li>Security Onion, Suricata, Zeek, Wazuh</li>
+				<li>Nmap, Burp Suite, Metasploit, Nessus</li>
+				<li>HackTheBox</li>
+			</ul>
+		</div>
+
+		<div class="col-6 col-12-small">
+			<h3>Customer-facing and sales engineering</h3>
+			<ul>
+				<li>Vendor evaluation and procurement (EDR tender, €700K+)</li>
+				<li>Requirements gathering across teams</li>
+				<li>Briefing the CSO and Windows team leads on options and trade-offs</li>
+				<li>Security guidance for CERN staff and course development at Data Science Retreat</li>
+				<li>Explaining technical trade-offs to different audiences</li>
+			</ul>
+		</div>
+
 		<div class="col-6 col-12-small">
 			<h3>Programming</h3>
 			<ul>
-				<li>Python (security automation, scripting)</li>
-				<li>Bash/Shell scripting</li>
-				<li>Infrastructure as Code (HCL, YAML)</li>
-				<li>Git version control</li>
+				<li>Python, Bash, PowerShell, SQL, JavaScript</li>
+				<li>Git</li>
 			</ul>
 		</div>
+
 	</div>
 </section>
