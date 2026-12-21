@@ -22,10 +22,10 @@
     padding-bottom: 0;
 }
 .post h3 {
-    color: #ffffff;
+    color: #212931;
     margin-bottom: 1em;
     padding-bottom: 0.5em;
-    border-bottom: 2px solid rgba(255, 255, 255, 0.125);
+    border-bottom: 2px solid #eeeeee;
 }
 
 .post ul,

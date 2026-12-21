@@ -69,7 +69,7 @@ description: Security engineering projects including AWS infrastructure, SIEM de
 			<h2>Pentesting<br />
 			Scanner</h2>
 		</header>
-		<span class="image fit"><img src="{{ '/images/pic05.jpg' | relative_url }}" alt="" /></span>
+		<span class="image fit"><img src="{{ '/images/scanner.jpg' | relative_url }}" alt="" /></span>
 		<p>Automated security scanning tool combining multiple open-source tools (Nuclei, httpx, Nmap) for vulnerability assessment. Containerized deployment with scheduled scans and HTML report generation.</p>
 		<ul class="tech-tags">
 			<li>Python</li>
