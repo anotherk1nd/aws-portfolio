@@ -76,3 +76,4 @@ I'm open to security engineering and sales or solutions engineering roles. At CE
 
 	</div>
 </section>
+
