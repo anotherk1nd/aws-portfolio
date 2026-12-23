@@ -1,263 +1,102 @@
-# Secure AWS Portfolio Website Setup Guide
+# AWS Security Portfolio
 
-This guide will help you deploy a simple, secure static website on AWS using S3, CloudFront, and ACM.
+Source for [joshuafenech.de](https://joshuafenech.de), my security engineering portfolio and blog. The site is also a project in its own right: it runs as a small production service, with infrastructure as code, automated security scanning and a serverless contact form.
 
-## Architecture Overview
+![Architecture: DNS, CloudFront and S3, the contact form through API Gateway, Lambda and SES, and the GitHub Actions security pipeline](images/aws-architecture-v2.svg)
 
-- **S3 Bucket** (eu-central-1): Stores website files, private access only
-- **CloudFront**: Global CDN with HTTPS, serves from EU edge locations
-- **ACM Certificate** (us-east-1): Free SSL/TLS certificate
-- **Security Features**: HSTS, CSP, X-Frame-Options, TLS 1.2+, private S3 bucket
+## What it is
 
-## Prerequisites
+- A static [Jekyll](https://jekyllrb.com/) site: landing page, about, projects, blog, contact form and privacy page.
+- Hosted on S3 behind CloudFront in AWS, with a private bucket that only the CloudFront distribution can read.
+- A contact form on API Gateway, Lambda and SES that sends to one fixed address, so visitors can email me directly.
+- Infrastructure defined in Terraform, content deployed by GitHub Actions.
 
-1. **AWS Account** with appropriate permissions
-2. **Domain name** (can use Route 53 or any registrar)
-3. **AWS CLI** installed and configured
-4. **Terraform** installed (version >= 1.0)
+## Stack
 
-## Step-by-Step Setup
+| Layer | Technology |
+|---|---|
+| Content | Markdown and HTML pages, Jekyll |
+| Template | Massively by HTML5 UP, with local overrides in `custom.css` |
+| Hosting | S3 and CloudFront, with the origin bucket in `eu-central-1` |
+| TLS | ACM certificate, TLS 1.2 minimum |
+| DNS | bunny.net |
+| Contact form | API Gateway, Lambda (Python), SES |
+| Infrastructure as code | Terraform |
+| CI/CD | GitHub Actions |
 
-### 1. Configure AWS CLI
+## Security
+
+**Delivery**
+- The S3 bucket blocks all public access. Only the CloudFront distribution can read it, through Origin Access Control.
+- CloudFront sends a Content Security Policy, HSTS and the other standard security headers.
+- The site sets no cookies and has no analytics. The [privacy policy](https://joshuafenech.de/privacy/) says what is logged.
+
+**Contact form**
+- The function checks required fields, length limits and email format, and strips line breaks from the fields it puts into mail headers.
+- It sends to a single fixed recipient, so it cannot be used to mail anyone else.
+- The API's access log records the request but not the visitor's IP address.
+
+**Pipeline**
+
+| Tool | What it checks |
+|---|---|
+| TFSec, Checkov | Terraform misconfiguration |
+| Trivy | Misconfiguration across the repo, and known vulnerabilities in dependencies |
+| Gitleaks | Secrets committed to the repository |
+| OWASP ZAP (baseline) | The deployed site, scanned from the outside; the HTML report is kept as a workflow artifact |
+
+The static scans run on every push and pull request to `main` and once a day. Checkov and Trivy results are uploaded to GitHub's Security tab as code-scanning alerts. Dependabot opens weekly pull requests for GitHub Actions and Ruby gem updates.
+
+Known trade-offs: the CSP still allows `unsafe-inline` because the template needs inline scripts and styles, and no WAF is deployed.
+
+## Repository layout
+
+```
+_config.yml           Jekyll configuration
+_layouts/             page templates (navigation, footer, meta tags)
+_posts/               blog posts in Markdown
+*.md                  site pages (index, about, projects, contact, privacy, blog)
+assets/, images/      theme assets and images
+custom.css            local style overrides
+lambda/               contact-form function
+*.tf                  Terraform (main-with-waf.tf is a legacy filename; no WAF is deployed)
+.github/workflows/    deploy-with-security.yml, security-scan.yml
+.github/dependabot.yml
+```
+
+## Run it locally
+
+You need a supported Ruby version and Bundler.
 
 ```bash
-aws configure
-# Enter your AWS Access Key ID
-# Enter your AWS Secret Access Key
-# Default region: eu-central-1
-# Default output format: json
+bundle install
+bundle exec jekyll serve      # http://localhost:4000
+bundle exec jekyll build      # output in _site/
 ```
 
-### 2. Prepare Your Configuration
+## Deploying
 
-Copy the example variables file:
-```bash
-cp terraform.tfvars.example terraform.tfvars
-```
+**Content.** A push to `main` that changes site files runs the deploy workflow: it builds the site with Jekyll, syncs it to S3, invalidates the CloudFront cache and runs a few post-deployment checks.
 
-Edit `terraform.tfvars` with your details:
-```hcl
-domain_name = "yourdomain.com"
-bucket_name = "your-unique-bucket-name-2025"
-```
-
-### 3. Customize Your Website
-
-Edit `index.html` to add your:
-- Name and title
-- Bio/summary
-- Work experience (especially CERN details)
-- Technical skills
-- Contact information (email, LinkedIn, GitHub)
-
-### 4. Initialize Terraform
+**Infrastructure.** Terraform is applied manually from a workstation. State is kept out of the repository, and so are `*.tfvars` files and any credentials.
 
 ```bash
 terraform init
-```
-
-This downloads the AWS provider and sets up Terraform.
-
-### 5. Review the Infrastructure Plan
-
-```bash
 terraform plan
-```
-
-Review the resources that will be created:
-- S3 bucket with versioning and encryption
-- CloudFront distribution with security headers
-- ACM certificate
-- Origin Access Control
-- Bucket policy
-
-### 6. Deploy the Infrastructure
-
-```bash
 terraform apply
 ```
 
-Type `yes` when prompted. This will:
-- Create S3 bucket in Frankfurt (eu-central-1)
-- Request ACM certificate in us-east-1
-- Create CloudFront distribution
-- Configure security policies
+## Documentation
 
-**Important**: The ACM certificate validation requires DNS records. Terraform will show you the DNS records to add.
+| Guide | Contents |
+|---|---|
+| [Architecture](ARCHITECTURE.md) | Design, goals, components, open items |
+| [Local development](docs/local-development.md) | Running Jekyll, writing pages and posts |
+| [Contact form](docs/contact-form.md) | Lambda, API Gateway, SES, setup and testing |
+| [CI/CD and scanning](docs/ci-cd.md) | Workflows, scanners, logs, troubleshooting |
+| [Deploy from scratch](docs/deploy-from-scratch.md) | Rebuilding the infrastructure in a new account |
+| [Git safety](docs/GIT_SAFETY.md) | What never to commit, incident steps |
 
-### 7. Validate ACM Certificate
+## Credits and licence
 
-After running `terraform apply`, you need to add DNS records to validate your certificate:
-
-1. Terraform will output CNAME records
-2. Add these records to your domain's DNS (in Route 53 or your registrar)
-3. Wait for validation (usually 5-30 minutes)
-
-Example DNS record:
-```
-Type: CNAME
-Name: _abc123.yourdomain.com
-Value: _xyz789.acm-validations.aws
-```
-
-### 8. Upload Your Website
-
-Once infrastructure is deployed:
-
-```bash
-aws s3 sync . s3://your-bucket-name/ \
-  --exclude ".git/*" \
-  --exclude "*.tf" \
-  --exclude "*.tfvars*" \
-  --exclude ".terraform/*" \
-  --exclude "terraform.tfstate*" \
-  --exclude "README.md" \
-  --include "index.html"
-```
-
-Or upload just index.html:
-```bash
-aws s3 cp index.html s3://your-bucket-name/
-```
-
-### 9. Configure DNS
-
-Add CNAME or A record pointing to your CloudFront distribution:
-
-**Option A: Using CNAME (if not using root domain)**
-```
-Type: CNAME
-Name: www
-Value: d1234abcd.cloudfront.net (from terraform output)
-```
-
-**Option B: Using Route 53 Alias (recommended for root domain)**
-If using Route 53, create an A record with Alias pointing to the CloudFront distribution.
-
-### 10. Test Your Website
-
-Wait a few minutes for DNS propagation, then visit:
-- https://yourdomain.com
-- https://www.yourdomain.com
-
-Test security:
-```bash
-# Check security headers
-curl -I https://yourdomain.com
-
-# Verify TLS
-openssl s_client -connect yourdomain.com:443 -tls1_2
-```
-
-## Security Features Implemented
-
-✅ **No Public S3 Bucket** - CloudFront uses Origin Access Control
-✅ **TLS 1.2+ Only** - Modern encryption standards
-✅ **Security Headers**:
-  - Strict-Transport-Security (HSTS)
-  - Content-Security-Policy (CSP)
-  - X-Frame-Options: DENY
-  - X-Content-Type-Options: nosniff
-  - X-XSS-Protection
-
-✅ **Data Residency** - Origin in EU (Frankfurt)
-✅ **Encryption at Rest** - S3 SSE-AES256
-✅ **Versioning** - Rollback capability
-✅ **Infrastructure as Code** - Terraform for reproducibility
-
-## Updating Your Website
-
-To update content:
-
-```bash
-# Edit index.html
-aws s3 cp index.html s3://your-bucket-name/
-
-# Invalidate CloudFront cache to see changes immediately
-aws cloudfront create-invalidation \
-  --distribution-id YOUR_DISTRIBUTION_ID \
-  --paths "/*"
-```
-
-Get distribution ID from:
-```bash
-terraform output cloudfront_distribution_id
-```
-
-## Cost Estimation
-
-- **S3 Storage**: ~$0.02/month for a simple site
-- **CloudFront**: ~$1-2/month (50GB free tier first year)
-- **Route 53** (if used): $0.50/month per hosted zone
-- **ACM Certificate**: FREE
-
-**Total: ~$1-3/month** (after free tier)
-
-## Troubleshooting
-
-### Certificate Not Validating
-- Check DNS records are correct
-- Wait 30 minutes for DNS propagation
-- Ensure records are added to the correct domain
-
-### 403 Forbidden Error
-- Ensure S3 bucket policy is applied
-- Check CloudFront distribution is deployed
-- Verify index.html is uploaded
-
-### Changes Not Showing
-- Create CloudFront invalidation
-- Check browser cache (Ctrl+Shift+R)
-- Verify file was uploaded to S3
-
-## Next Steps
-
-### Add WAF (Web Application Firewall)
-Protect against common attacks:
-```hcl
-# Add to main.tf
-resource "aws_wafv2_web_acl" "website" {
-  # OWASP Top 10 rules
-}
-```
-
-### Add CloudFront Logging
-Monitor access:
-```hcl
-logging_config {
-  bucket = "logs-bucket.s3.amazonaws.com"
-  prefix = "cloudfront/"
-}
-```
-
-### Add CI/CD Pipeline
-Automate deployments with GitHub Actions or GitLab CI.
-
-## Cleanup
-
-To destroy all resources:
-
-```bash
-terraform destroy
-```
-
-This removes:
-- CloudFront distribution
-- S3 bucket and contents
-- ACM certificate
-- All policies and configurations
-
-## Questions?
-
-Review AWS documentation:
-- [CloudFront Security](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/SecurityAndPrivacy.html)
-- [S3 Security Best Practices](https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html)
-
----
-
-**Portfolio Talking Points:**
-- "Deployed using Infrastructure as Code with Terraform"
-- "Implemented security headers and TLS 1.2+ requirements"
-- "EU data residency with Frankfurt S3 origin"
-- "Private S3 bucket with CloudFront OAC"
-- "Total infrastructure cost: ~$2/month"
+The design is [Massively](https://html5up.net/massively) by [HTML5 UP](https://html5up.net), used under the [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/) licence. Everything else, including the written content and the infrastructure code, is mine.

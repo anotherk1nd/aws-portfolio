@@ -66,3 +66,9 @@ footer .split section p small {
         padding: 0.25em 0.5em;
     }
 }
+
+.tech-tags.tech-tags--2col {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.5em 1em;
+}

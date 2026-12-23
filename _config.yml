@@ -24,22 +24,19 @@ exclude:
   - "*.tfvars"
   - terraform.tfstate*
   - README.md
+  - ARCHITECTURE.md
+  - docs
+  - old-docs.txt
   - Gemfile
   - Gemfile.lock
   - node_modules
   - vendor
   - lambda_contact_form.py
   - lambda_contact_form.zip
-  - contact-form-terraform.tf
   - "*.backup"
   - .terraform.lock.hcl
   - logs/
   - scripts/
-  - CONTACT_FORM_SETUP.md
-  - JEKYLL_SETUP.md
-  - SECURITY_CICD.md
-  - GIT_SAFETY.md
-  - QUICKSTART.md
   - setup.sh
   - Dockerfile
   - terraform.tfvars.example
