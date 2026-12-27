@@ -6,8 +6,10 @@
 # Needs: a tf_login session. Works for the last 90 days.
 # Looks up address owners at ipinfo.io. Downloads are deleted at the end.
 set -euo pipefail
+cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel 2>/dev/null || pwd)"
+mkdir -p logs
 
-BUCKET="my-portfolio-2026-abc123-logs"
+. scripts/site.env; BUCKET="$LOG_BUCKET"
 PREFIX="cloudfront-logs"
 AWS_USERS="terraform-deploy josh-admin"
 

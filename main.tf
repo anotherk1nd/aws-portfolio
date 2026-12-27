@@ -474,28 +474,6 @@ resource "aws_cloudfront_distribution" "website" {
 }
 
 # CloudFront function to handle directory index files
-resource "aws_cloudfront_function" "directory_index" {
-  name    = "directory-index-${var.bucket_name}"
-  runtime = "cloudfront-js-1.0"
-  comment = "Append index.html to directory requests"
-  code    = <<-EOT
-    function handler(event) {
-      var request = event.request;
-      var uri = request.uri;
-      
-      // Check if URI is missing file extension and doesn't end with /
-      if (!uri.includes('.') && !uri.endsWith('/')) {
-        request.uri += '/index.html';
-      }
-      // If URI ends with /, append index.html
-      else if (uri.endsWith('/')) {
-        request.uri += 'index.html';
-      }
-      
-      return request;
-    }
-  EOT
-}
 
 # S3 bucket policy
 resource "aws_s3_bucket_policy" "website" {

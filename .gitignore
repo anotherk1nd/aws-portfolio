@@ -138,3 +138,4 @@ logs/
 lambda_contact_form.zip
 tfplan
 *.plan
+scripts/site.env

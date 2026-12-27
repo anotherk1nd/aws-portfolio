@@ -1,19 +1,21 @@
 #!/usr/bin/env bash
 # Lists addresses that probed the website for secrets or weak spots, using all
 # CloudFront logs still in S3 (90 days). Each run saves a new report named
-# with the UTC date and time, like logs/2026-12-24T1831Z_scanners.tsv.
+# with the UTC date and time, like logs/scanners_2026-12-24T1831Z.tsv.
 #
-# Usage: run from the repo root:  bash .devcontainer/list-scanners.sh
+# Usage: run from the repo root:  bash scripts/list-scanners.sh
 # Needs: a tf_login session.
 # Leaves out addresses that used your AWS account, plus any that you put in
 # logs/my-ips.txt (one per line). Looks up address owners at ipinfo.io.
 set -euo pipefail
+cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel 2>/dev/null || pwd)"
+mkdir -p logs
 
-BUCKET="my-portfolio-2026-abc123-logs"
+. scripts/site.env; BUCKET="$LOG_BUCKET"
 PREFIX="cloudfront-logs"
 AWS_USERS="terraform-deploy josh-admin"
 MIN_PROBES=3
-OUT="logs/$(date -u +%Y-%m-%dT%H%MZ)_scanners.tsv"
+OUT="logs/scanners_$(date -u +%Y-%m-%dT%H%MZ).tsv"
 KEEP_DAYS=90
 MINE="logs/my-ips.txt"
 
@@ -30,7 +32,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 # The newest earlier report, used to avoid looking up known owners again.
-previous="$(ls -t logs/*scanners*.tsv 2>/dev/null | head -n 1 || true)"
+previous="$(ls -t logs/scanners*.tsv 2>/dev/null | head -n 1 || true)"
 
 echo "Downloading logs..."
 mkdir -p "$tmp/logs"
@@ -85,5 +87,5 @@ echo "Networks they came from:"
 tail -n +2 "$OUT" | cut -f7 | sort | uniq -c | sort -rn | awk 'NR <= 10'
 awk -F'\t' 'NR > 1 && $5 > 0 {c++} END {if (c) print "\nCHECK: " c " of them were served something. See the \"served\" column."}' "$OUT"
 
-old="$(find logs -name '*scanners*.tsv' -mtime +"$KEEP_DAYS")"
+old="$(find logs -name 'scanners*.tsv' -mtime +"$KEEP_DAYS")"
 if [ -n "$old" ]; then printf '\nReports older than %s days, which you may want to delete:\n%s\n' "$KEEP_DAYS" "$old"; fi
