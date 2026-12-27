@@ -184,6 +184,11 @@ jobs:
           name: zap-report
           path: report_html.html
           retention-days: 30
+      
+      - name: Check allow list, bucket and security headers
+        env:
+          SITE_BUCKET: ${{ secrets.S3_BUCKET_NAME }}
+        run: bash scripts/deploy-check.sh
 
   deployment-summary:
     name: Deployment Summary
