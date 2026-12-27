@@ -1,6 +1,7 @@
 name: Deploy Jekyll Site with Security
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
